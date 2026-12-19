@@ -16,3 +16,12 @@ Recordings replay the exact saved input rather than independently solving the ga
 The GitHub workflow downloads the pinned JSNES package from npm, copies the browser bundle and its license into Android assets, runs an original synthetic test ROM through the level recording/playback path, builds the debug APK and verifies its signature. The artifact is named Pocket_Arcade_NES_APK. The APK is standalone/offline.
 
 The real Contra and Super Mario Bros. cartridges must be tested on your device after import. Neither was bundled or used for the build tests.
+
+
+## v4.0 — Import TAS movie (no manual gameplay required)
+
+After importing a matching cartridge, choose **Import TAS .fm2** and select your own compatible, lawfully obtained FCEUX movie file. The default is the entire movie, saved as level 1. To create distinct level entries, expand TAS import settings, select the level number, and specify a start/end frame range. Segment preparation simulates all earlier frames from power-on and creates a JSNES save state.
+
+The importer supports text FM2 v3 movies, NTSC, standard single-player controllers, and the optional initial power command. Files up to 8 MB are accepted. Binary, PAL, save-state-based, two-player, FDS and movies with mid-play resets or special commands are rejected. The app compares the available ROM MD5 formats when possible and warns about mismatches. No TAS input files or commercial ROMs are bundled.
+
+**Compatibility is experimental:** FCEUX and JSNES may differ in startup state or timing, so even a checksum-matching movie can desynchronize. The automated tests use an original synthetic ROM and input sequence, not Contra or Super Mario Bros. Verify each movie on your own device. If playback diverges, use the existing JSNES record/save method or a movie recorded with the same emulator. Level segments require you to specify frame ranges; the app does not automatically identify level boundaries. The build artifact is **Pocket_Arcade_TAS_APK**.
