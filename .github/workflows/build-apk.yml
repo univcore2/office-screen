@@ -40,6 +40,21 @@ jobs:
           test -f "$SDK_ROOT/platforms/android-35/android.jar"
           test -x "$SDK_ROOT/build-tools/35.0.0/apksigner"
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Package the open-source NES engine
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pocket-nes" --no-save --ignore-scripts --no-audit --no-fund jsnes@3.1.0
+          PKG="$RUNNER_TEMP/pocket-nes/node_modules/jsnes"
+          test -s "$PKG/dist/jsnes.min.js"
+          cp "$PKG/dist/jsnes.min.js" app/src/main/assets/jsnes.min.js
+          cp "$PKG/LICENSE" app/src/main/assets/JSNES-LICENSE.txt
+          if [ -f "$PKG/NOTICE" ]; then cp "$PKG/NOTICE" app/src/main/assets/JSNES-NOTICE.txt; fi
+          JSNES_PACKAGE="$PKG" node tests/nes-smoke.mjs
+
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
 
@@ -49,12 +64,12 @@ jobs:
           SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME}}"
           "$SDK_ROOT/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/Pocket_Arcade_HD.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/Pocket_Arcade_NES.apk
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: Pocket_Arcade_HD_APK
-          path: dist/Pocket_Arcade_HD.apk
+          name: Pocket_Arcade_NES_APK
+          path: dist/Pocket_Arcade_NES.apk
           if-no-files-found: error
           retention-days: 30
