@@ -5,12 +5,13 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#070b17;color:#e9eff6;font-family:system-ui, sans-serif}button,input{font:inherit}button{border:1px solid #3b4a5b;background:#18263b;color:#eff4fa;border-radius:9px;min-height:44px;font-weight:650;padding:9px 14px;touch-action:manipulation}button:active{background:#314451}button:disabled{opacity:.4}button.primary{background:#70d6bd;color:#061b19;border:0}button.danger{color:#ffb4b4}small,.muted{color:#9caec2}input,select{background:#121f32;color:white;border:1px solid #3b4a5b;padding:9px;border-radius:8px;max-width:100%;font:inherit}#menu{max-width:620px;margin:auto;padding:24px 18px 32px;min-height:100%;overflow:auto}h1{font-size:26px;margin:0 0 8px;letter-spacing:-.5px}h2{font-size:16px;margin:24px 0 10px}p{line-height:1.5;font-size:14px}header{margin-bottom:20px}section{background:#111c2d;border:1px solid #25374a;border-radius:14px;padding:12px;margin:10px 0}.rom{display:flex;align-items:center;justify-content:space-between;gap:8px}.rom strong{display:block}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.clip{padding:11px 4px;border-bottom:1px solid #27364a}.clip:last-child{border:0}.clip button{min-height:34px;padding:6px 9px;font-size:12px}.clip span{font-size:13px}.list{margin:0}.info{min-height:24px;color:#ffd48d;font-size:13px;overflow-wrap:anywhere}.info:empty{display:none}#stage{position:fixed;inset:0;background:#050811;display:none;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}#stage.active{display:flex}#picture{width:100%;aspect-ratio:256/240;max-height:100%;object-fit:contain;image-rendering:pixelated;display:block}#stage.stretch #picture{height:100%;width:100%;max-height:none;object-fit:fill}#playingLabel{position:absolute;top:10%;left:0;right:0;text-align:center;color:#80a7ae;letter-spacing:.07em;font-size:12px;pointer-events:none}#work{position:fixed;inset:0;background:#0b1421;display:none;flex-direction:column;overflow:auto;padding:10px 10px 16px}#work.active{display:flex}#screenDock{display:flex;justify-content:center;align-items:center;width:100%;flex:1;min-height:160px;max-height:48vh;margin:4px 0 10px}#screenDock #picture{width:100%;height:auto;max-height:100%;object-fit:contain}#workTitle{font-size:15px;font-weight:700;margin:4px 0}.recTools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.recTools input{width:100%}.recTools button{padding:6px}.pad{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:22px;margin:16px 0 12px;touch-action:none;user-select:none}.dpad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,42px);gap:3px;max-width:170px}.dpad button{min-height:42px;padding:0;font-size:16px}.ab{display:flex;align-items:center;justify-content:space-around;gap:8px}.ab button{height:60px;width:60px;border-radius:50%;font-size:20px;background:#534270;border:1px solid #8b75b3}.smallpad{display:flex;justify-content:center;gap:12px}.smallpad button{min-height:35px;font-size:11px}.held{background:#75d9c7!important;color:#071e1a!important}#recordState{min-height:21px;font-size:12px;color:#ffce8f}#recordState.recording{color:#ff9195}#work button[data-button]{touch-action:none}.hidden{display:none!important}
 </style></head><body>
 <main id="menu">
-<header><h1>Pocket Arcade <span style="color:#70d6bd">NES</span></h1><p class="muted">Import your own NES cartridges. Record one level at a time, then loop every recorded level in alternating order.</p></header>
+<header><h1>Pocket Arcade <span style="color:#70d6bd">NES</span></h1><p class="muted">Import your own NES cartridges and compatible TAS movies, or record levels yourself. The playlist loops silently in alternating order.</p></header>
 <div id="menuStatus" class="info" role="status"></div>
 <h2>Game cartridges</h2>
-<section><div class="rom"><div><strong>Contra</strong><small id="rom0State">ROM not imported</small></div><button id="import0">Import .nes</button></div><div class="actions"><button id="play0" disabled>Open & record</button></div></section>
-<section><div class="rom"><div><strong>Super Mario Bros.</strong><small id="rom1State">ROM not imported</small></div><button id="import1">Import .nes</button></div><div class="actions"><button id="play1" disabled>Open & record</button></div></section>
-<h2>Level playlist</h2><section id="clipList"></section>
+<section><div class="rom"><div><strong>Contra</strong><small id="rom0State">ROM not imported</small></div><button id="import0">Import .nes</button></div><div class="actions"><button id="tas0" class="primary" disabled>Import TAS .fm2</button><button id="play0" disabled>Open & record</button></div></section>
+<section><div class="rom"><div><strong>Super Mario Bros.</strong><small id="rom1State">ROM not imported</small></div><button id="import1">Import .nes</button></div><div class="actions"><button id="tas1" class="primary" disabled>Import TAS .fm2</button><button id="play1" disabled>Open & record</button></div></section>
+<details style="margin:14px 0;padding:12px;border:1px solid #25374a;border-radius:10px"><summary style="font-weight:650;cursor:pointer">TAS import settings (optional)</summary><p class="muted">By default the entire movie is one playlist entry. Enter a level number and optional start/end frame numbers to import just a segment. The app first simulates from power-on to the start frame.</p><label>Level number <input id="tasLevel" type="number" min="1" max="99" value="1" style="width:85px"></label><div class="actions"><label>Start frame <input id="tasStart" type="number" min="0" value="0" style="width:95%"></label><label>End frame (exclusive) <input id="tasEnd" type="number" min="1" placeholder="Entire movie" style="width:95%"></label></div></details>
+<p class="muted">FM2 compatibility is experimental. Use a single-player, NTSC, text-format movie that starts from power-on. Match the exact ROM version. An imported TAS may desynchronize in JSNES.</p><h2>Level playlist</h2><section id="clipList"></section>
 <div class="row"><span>Screen layout</span><select id="layout"><option value="fit">Original proportions</option><option value="stretch">Fill portrait (stretch)</option></select></div>
 <div class="actions"><button class="primary" id="autoplay" disabled>Start silent autoplay</button></div>
 <p class="muted">Autoplay starts automatically on launch once you have saved recordings. Tap the playback display twice to return here. ROM files and recordings are stored privately on this phone.</p>
@@ -22,13 +23,13 @@
 <div class="pad"><div class="dpad"><span></span><button data-button="4">▲</button><span></span><button data-button="6">◀</button><span></span><button data-button="7">▶</button><span></span><button data-button="5">▼</button><span></span></div><div class="ab"><button data-button="1">B</button><button data-button="0">A</button></div></div>
 <div class="smallpad"><button data-button="2">SELECT</button><button data-button="3">START</button><button id="reset">RESET</button></div>
 </div>
-<input id="browserFile" type="file" accept=".nes" hidden>
+<input id="browserFile" type="file" accept=".nes" hidden><input id="browserMovie" type="file" accept=".fm2" hidden>
 <script src="jsnes.min.js"></script>
 <script>
 'use strict';
 const NAMES=['Contra','Super Mario Bros.'],$=id=>document.getElementById(id),bridge=window.AndroidArcade,MAX_FRAMES=60*60*12;
 const cv=$('picture'),ctx=cv.getContext('2d',{alpha:false}),pixels=ctx.createImageData(256,240),rgba=new Uint32Array(pixels.data.buffer);
-let engine=null,mode='menu',slot=0,recording=null,held=0,applied=0,replay=null,playlist=[],position=0,last=0,acc=0,frame=0,tapAt=0,importSlot=0;
+let engine=null,mode='menu',slot=0,recording=null,held=0,applied=0,replay=null,playlist=[],position=0,last=0,acc=0,frame=0,tapAt=0,importSlot=0,preparingMovie=false;
 function get(k){try{return bridge?bridge.loadItem(k):(localStorage.getItem(k)||'');}catch(e){return ''}}
 function put(k,v){if(bridge){if(!bridge.saveItem(k,v))throw Error('Unable to save; phone storage may be full.');}else localStorage.setItem(k,v);}
 function del(k){if(bridge)bridge.deleteItem(k);else localStorage.removeItem(k);}
@@ -43,24 +44,81 @@ function newEngine(base){if(!window.jsnes||!jsnes.NES)throw Error('NES engine mi
 function apply(mask){if(!engine)return;for(let i=0;i<8;i++){let bit=1<<i;if((mask&bit)!==(applied&bit)){if(mask&bit)engine.buttonDown(1,i);else engine.buttonUp(1,i);}}applied=mask;}
 function release(){held=0;apply(0);document.querySelectorAll('.held').forEach(x=>x.classList.remove('held'));}
 function initEngine(s){const rom=get('rom'+s);if(!rom)throw Error('Import the ROM first.');engine=newEngine(rom);slot=s;applied=0;held=0;frame=0;last=0;acc=0;}
-function refresh(){for(let i=0;i<2;i++){let yes=!!meta.roms[i]&&!!get('rom'+i);$('rom'+i+'State').textContent=yes?'ROM imported':'ROM not imported';$('play'+i).disabled=!yes;$('import'+i).textContent=yes?'Replace ROM':'Import .nes';}
+function refresh(){for(let i=0;i<2;i++){let yes=!!meta.roms[i]&&!!get('rom'+i);$('tas'+i).disabled=!yes||preparingMovie;$('rom'+i+'State').textContent=yes?'ROM imported':'ROM not imported';$('play'+i).disabled=!yes;$('import'+i).textContent=yes?'Replace ROM':'Import .nes';}
  $('layout').value=meta.layout==='stretch'?'stretch':'fit';$('clipList').replaceChildren();
- const clips=sorted();$('autoplay').disabled=!clips.length;
+ const clips=sorted();$('autoplay').disabled=!clips.length||preparingMovie;
  if(!clips.length){let p=document.createElement('small');p.textContent='Record a level to create the first playlist entry.';$('clipList').append(p);return}
- for(const c of clips){let row=document.createElement('div');row.className='row clip';let label=document.createElement('span');label.textContent=NAMES[c.slot]+' · Level '+c.level+' · '+Math.round(c.frames/60)+'s';let btn=document.createElement('button');btn.textContent='Remove';btn.className='danger';btn.onclick=()=>{if(!confirm('Remove this recording?'))return;try{meta.clips=meta.clips.filter(x=>x.id!==c.id);metaSave();del('clip_'+c.id);refresh();}catch(e){status(e.message);}};row.append(label,btn);$('clipList').append(row);}
+ for(const c of clips){let row=document.createElement('div');row.className='row clip';let label=document.createElement('span');label.textContent=NAMES[c.slot]+' · Level '+c.level+' · '+Math.round(c.frames/60)+'s'+(c.type==='tas'?' · TAS':'');let btn=document.createElement('button');btn.textContent='Remove';btn.className='danger';btn.onclick=()=>{if(!confirm('Remove this recording?'))return;try{meta.clips=meta.clips.filter(x=>x.id!==c.id);metaSave();del('clip_'+c.id);refresh();}catch(e){status(e.message);}};row.append(label,btn);$('clipList').append(row);}
 }
 function sorted(){return meta.clips.filter(c=>meta.roms[c.slot]).sort((a,b)=>a.level-b.level||a.slot-b.slot);}
-function pick(s){if(meta.roms[s]&&!confirm('Replacing this ROM will remove its level recordings. Continue?'))return;importSlot=s;if(bridge)bridge.pickRom(s);else $('browserFile').click();}
+function pick(s){if(preparingMovie)return;if(meta.roms[s]&&!confirm('Replacing this ROM will remove its level recordings. Continue?'))return;importSlot=s;if(bridge)bridge.pickRom(s);else $('browserFile').click();}
 window.onRomPicked=(s,base,err)=>{if(err){status(err);return;}try{newEngine(base);let removed=meta.clips.filter(c=>c.slot===s);put('rom'+s,base);meta.roms[s]=true;meta.clips=meta.clips.filter(c=>c.slot!==s);metaSave();removed.forEach(c=>del('clip_'+c.id));status(NAMES[s]+' ROM imported. Choose Open & record.');refresh();}catch(e){status('ROM could not be loaded: '+e.message);}};
 $('browserFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;if(f.size>4*1024*1024){status('ROM is too large.');return;}let a=new Uint8Array(await f.arrayBuffer());if(a.length<16||a[0]!==78||a[1]!==69||a[2]!==83||a[3]!==26){status('Please select an uncompressed .nes ROM.');return;}let str='';for(let i=0;i<a.length;i+=8192)str+=String.fromCharCode(...a.subarray(i,i+8192));window.onRomPicked(importSlot,btoa(str),'');e.target.value='';};
+// FM2 text logs: map the eight RLDUTSBA columns to JSNES's A/B/Select/Start/Up/Down/Left/Right bits.
+function padMask(field){if(field.length!==8)throw Error('Invalid gamepad field in FM2.');let mask=0;for(let i=0;i<8;i++)if(field[i]!=='.'&&field[i]!==' ')mask|=1<<(7-i);return mask;}
+function parseFM2(text){
+ if(typeof text!=='string'||text.length>8*1024*1024)throw Error('Movie exceeds the 8 MB limit.');
+ const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/),header={},frames=[];
+ let inLog=false, limit=null;
+ for(let line of lines){
+  if(!inLog&&line.startsWith('|')){
+   inLog=true;
+   if(header.version!=='3')throw Error('Only FM2 version 3 text movies are supported.');
+   if(header.binary==='1'||header.palFlag==='1'||header.fourscore==='1'||header.FDS==='1'||header.port2&&header.port2!=='0')throw Error('Use a text-format NTSC NES movie with standard controllers.');
+   if(header.savestate||header.startsFromSavestate==='1'||header.saveram||header.startsFromSavestate==='true')throw Error('Use a movie recorded from power-on, not an emulator save state.');
+   if(header.port0!=='1'||(header.port1!=='0'&&header.port1!=='1'))throw Error('Use a standard NES gamepad movie.');
+   if(header.length!==undefined){let count=Number(header.length);if(!Number.isInteger(count))throw Error('Invalid movie length.');if(count>=0)limit=count;}
+  }
+  if(!inLog){if(!line.trim())continue;let i=line.indexOf(' ');if(i<1)throw Error('Invalid FM2 header.');let key=line.slice(0,i);if(key!=='comment'&&key!=='subtitle')header[key]=line.slice(i+1).trim();continue;}
+  if(limit!==null&&frames.length>=limit)break;
+  if(!line.trim())continue;
+  if(!line.startsWith('|'))throw Error('Unexpected data after the FM2 input log.');
+  let rec=line.split('|');if(rec.length!==6||rec[0]!==''||rec[5]!==''||rec[4]!=='')throw Error('Unsupported FM2 input record.');
+  let command=Number(rec[1]);if(!/^[0-9]+$/.test(rec[1])||(command!==0&&!(command===2&&frames.length===0)))throw Error('Movie uses an unsupported mid-play reset or console command.');
+  if(header.port1==='1'&&padMask(rec[3])!==0)throw Error('Two-player input movies are not supported.');
+  if(header.port1==='0'&&rec[3]!=='')throw Error('Unexpected second-controller input.');
+  frames.push(padMask(rec[2]));if(frames.length>720000)throw Error('Movie contains too many frames.');
+ }
+ if(!frames.length)throw Error('No FM2 input frames found.');
+ if(limit!==null&&frames.length!==limit)throw Error('FM2 input log is truncated.');
+ return {header,masks:Uint8Array.from(frames)};
+}
+function maskRuns(masks,start,end){let runs=[];for(let i=start;i<end;i++){let m=masks[i],last=runs[runs.length-1];if(last&&last[0]===m)last[1]++;else runs.push([m,1]);}return runs;}
+function checksumHex(s){if(!s)return '';let v=s.trim();if(/^(?:0x)?[0-9a-f]{32}$/i.test(v))return v.replace(/^0x/i,'').toLowerCase();try{let a=atob(v.replace(/^base64:/i,''));if(a.length===16)return Array.from(a,c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');if(/^[0-9a-f]{32}$/i.test(a))return a.toLowerCase();}catch(e){}return '';}
+function pickMovie(s){if(preparingMovie)return;if(!meta.roms[s]){status('Import the matching ROM first.');return;}importSlot=s;if(bridge)bridge.pickMovie(s);else $('browserMovie').click();}
+async function importMovie(s,raw,opts={}){
+ if(preparingMovie)return;
+ try{
+  if(!meta.roms[s]||!get('rom'+s))throw Error('Import the matching ROM first.');
+  let parsed=parseFM2(raw),level=Number(opts.level??$('tasLevel').value),start=Number(opts.start??$('tasStart').value??0),endValue=opts.end??$('tasEnd').value,end=endValue===''?parsed.masks.length:Number(endValue);
+  if(!Number.isInteger(level)||level<1||level>99||!Number.isInteger(start)||!Number.isInteger(end)||start<0||end<=start||end>parsed.masks.length)throw Error('Check level and frame range (movie has '+parsed.masks.length+' frames).');
+  let h=checksumHex(parsed.header.romChecksum),hashes=bridge&&bridge.getRomHashes?bridge.getRomHashes(s).split(','):[];
+  if(h&&hashes.length&&hashes[0]&&!hashes.includes(h)&&!confirm('The ROM checksum does not match this TAS movie. Playback may desynchronize. Import anyway?')){status('Movie import cancelled.');return;}
+  let old=meta.clips.find(c=>c.slot===s&&c.level===level);if(old&&!confirm('Replace the existing level '+level+' recording?'))return;
+  preparingMovie=true;refresh();status('Preparing '+NAMES[s]+' TAS movie…');
+  let state=null;
+  if(start>0){let n=newEngine(get('rom'+s)),mask=0;for(let i=0;i<start;i++){let nextMask=parsed.masks[i];for(let b=0;b<8;b++)if((nextMask&(1<<b))!==(mask&(1<<b))){if(nextMask&(1<<b))n.buttonDown(1,b);else n.buttonUp(1,b);}mask=nextMask;n.frame();if(i%100===99){status('Preparing start frame: '+(i+1)+' / '+start);await new Promise(resolve=>setTimeout(resolve,0));}}
+   // Match controller state at the cut so replay can correctly change held buttons.
+   state=JSON.parse(JSON.stringify(n.toJSON()));
+   for(let b=0;b<8;b++)n.buttonUp(1,b);
+   state.controllers=JSON.parse(JSON.stringify(n.toJSON().controllers));
+  }else newEngine(get('rom'+s));
+  let id='tas_'+s+'_'+level+'_'+Date.now().toString(36),c={id,slot:s,level,frames:end-start,type:'tas'};
+  put('clip_'+id,JSON.stringify({state,powerOn:start===0,runs:maskRuns(parsed.masks,start,end),frames:end-start}));
+  let nextMeta={...meta,clips:meta.clips.filter(x=>!old||x.id!==old.id).concat(c)};put('meta',JSON.stringify(nextMeta));meta=nextMeta;if(old)del('clip_'+old.id);
+  status(NAMES[s]+' TAS imported ('+(end-start)+' frames). Tap Start silent autoplay to try it.');
+ }catch(e){status('TAS import failed: '+e.message);}finally{preparingMovie=false;refresh();}
+}
+window.onMoviePicked=(s,error)=>{if(error){status(error);return;}let raw=get('movie_temp');del('movie_temp');void importMovie(s,raw);};
+$('browserMovie').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(f.size>8*1024*1024)throw Error('Movie exceeds 8 MB.');await importMovie(importSlot,await f.text());}catch(e){status(e.message);}finally{e.target.value='';}};
 function showMenu(){release();mode='menu';engine=null;recording=null;replay=null;$('stage').classList.remove('active');$('work').classList.remove('active');$('menu').classList.remove('hidden');$('stage').append(cv);refresh();}
-function startPlay(s){try{initEngine(s);mode='manual';recording=null;$('menu').classList.add('hidden');$('stage').classList.remove('active');$('work').classList.add('active');$('screenDock').append(cv);$('workTitle').textContent=NAMES[s]+' — record levels';$('level').value=1+meta.clips.filter(c=>c.slot===s).reduce((n,c)=>Math.max(n,c.level),0);setRecordUI();workStatus('Use controls to reach the level start, then start recording.');}catch(e){status(e.message);showMenu();}}
+function startPlay(s){if(preparingMovie)return;try{initEngine(s);mode='manual';recording=null;$('menu').classList.add('hidden');$('stage').classList.remove('active');$('work').classList.add('active');$('screenDock').append(cv);$('workTitle').textContent=NAMES[s]+' — record levels';$('level').value=1+meta.clips.filter(c=>c.slot===s).reduce((n,c)=>Math.max(n,c.level),0);setRecordUI();workStatus('Use controls to reach the level start, then start recording.');}catch(e){status(e.message);showMenu();}}
 function setRecordUI(){let active=!!recording;$('record').disabled=active;$('level').disabled=active;$('save').disabled=!active;$('cancel').disabled=!active;$('reset').disabled=active;$('recordState').classList.toggle('recording',active);}
 function beginRecording(){if(mode!=='manual'||recording)return;let level=Number($('level').value);if(!Number.isInteger(level)||level<1||level>99){workStatus('Choose a level number from 1–99.');return;}if(meta.clips.some(c=>c.level===level&&c.slot===slot)&&!confirm('Replace the existing recording for this level?'))return;try{release();let state=JSON.parse(JSON.stringify(engine.toJSON()));engine.fromJSON(state);applied=0;held=0;recording={level,state,runs:[],frames:0};setRecordUI();workStatus('Recording… play through the level, then tap Save level.');}catch(e){workStatus('Could not start recording: '+e.message);}}
 function appendMask(mask){const runs=recording.runs,lastRun=runs[runs.length-1];if(lastRun&&lastRun[0]===mask)lastRun[1]++;else runs.push([mask,1]);recording.frames++;}
 function saveRecording(){if(!recording)return;if(recording.frames<60){workStatus('Record at least one second before saving.');return;}try{let id=slot+'_'+recording.level+'_'+Date.now().toString(36),old=meta.clips.find(c=>c.slot===slot&&c.level===recording.level),c={id,slot,level:recording.level,frames:recording.frames};put('clip_'+id,JSON.stringify({state:recording.state,runs:recording.runs,frames:recording.frames}));let newMeta={...meta,clips:meta.clips.filter(x=>!old||x.id!==old.id).concat(c)};put('meta',JSON.stringify(newMeta));meta=newMeta;if(old)del('clip_'+old.id);recording=null;setRecordUI();$('level').value=Math.min(99,c.level+1);workStatus('Level '+c.level+' saved. Start another recording when ready.');}catch(e){workStatus(e.message);}}
-function loadClip(index){if(!playlist.length)throw Error('Record at least one level first.');position=(index+playlist.length)%playlist.length;let c=playlist[position],data=JSON.parse(get('clip_'+c.id));if(!data||!data.state||!Array.isArray(data.runs)||!data.runs.length)throw Error('A recording is missing or damaged.');initEngine(c.slot);engine.fromJSON(data.state);applied=0;held=0;replay={data,i:0,left:data.runs[0][1],played:0};$('playingLabel').textContent=NAMES[c.slot]+' · LEVEL '+c.level;}
-function startAuto(){try{playlist=sorted();if(!playlist.length)return;mode='auto';recording=null;$('menu').classList.add('hidden');$('work').classList.remove('active');$('stage').classList.add('active');$('stage').classList.toggle('stretch',meta.layout==='stretch');$('stage').append(cv);loadClip(0);status();}catch(e){showMenu();status('Cannot start playback: '+e.message);}}
+function loadClip(index){if(!playlist.length)throw Error('Record at least one level first.');position=(index+playlist.length)%playlist.length;let c=playlist[position],data=JSON.parse(get('clip_'+c.id));if(!data||(!data.state&&!data.powerOn)||!Array.isArray(data.runs)||!data.runs.length)throw Error('A recording is missing or damaged.');initEngine(c.slot);if(!data.powerOn)engine.fromJSON(data.state);applied=0;held=0;replay={data,i:0,left:data.runs[0][1],played:0};$('playingLabel').textContent=NAMES[c.slot]+' · LEVEL '+c.level;}
+function startAuto(){if(preparingMovie)return;try{playlist=sorted();if(!playlist.length)return;mode='auto';recording=null;$('menu').classList.add('hidden');$('work').classList.remove('active');$('stage').classList.add('active');$('stage').classList.toggle('stretch',meta.layout==='stretch');$('stage').append(cv);loadClip(0);status();}catch(e){showMenu();status('Cannot start playback: '+e.message);}}
 function runFrame(){if(mode==='manual'){apply(held);if(recording){appendMask(held);if(recording.frames>=MAX_FRAMES){saveRecording();workStatus('Maximum recording length reached; level saved.');}}engine.frame();frame++;if(recording&&recording.frames%60===0)workStatus('RECORDING · '+Math.floor(recording.frames/60)+' seconds · tap Save level at the end.');}
  else if(mode==='auto'&&replay){const {data}=replay;if(replay.i>=data.runs.length||replay.played>=data.frames){loadClip(position+1);return;}apply(data.runs[replay.i][0]);engine.frame();replay.played++;if(--replay.left<=0){replay.i++;replay.left=data.runs[replay.i]?.[1]||0;}}}
 function tick(now){if(mode!=='menu'&&engine&&!document.hidden){try{if(last){acc+=Math.min(now-last,100);for(let n=0;acc>=1000/60&&n<5;n++){runFrame();acc-=1000/60;}}last=now;}catch(e){showMenu();status('Emulator stopped: '+e.message);}}else{last=0;acc=0;}requestAnimationFrame(tick);}
@@ -71,13 +129,14 @@ const keys={ArrowUp:4,ArrowDown:5,ArrowLeft:6,ArrowRight:7,KeyZ:1,KeyX:0,Enter:3
 addEventListener('keydown',e=>{if(mode==='manual'&&e.code in keys&&e.target.tagName!=='INPUT'){e.preventDefault();input(keys[e.code],true);}});
 addEventListener('keyup',e=>{if(e.code in keys)input(keys[e.code],false);});
 addEventListener('blur',release);document.addEventListener('visibilitychange',()=>{last=0;acc=0;release();});
-$('import0').onclick=()=>pick(0);$('import1').onclick=()=>pick(1);$('play0').onclick=()=>startPlay(0);$('play1').onclick=()=>startPlay(1);
+$('import0').onclick=()=>pick(0);$('import1').onclick=()=>pick(1);$('tas0').onclick=()=>pickMovie(0);$('tas1').onclick=()=>pickMovie(1);$('play0').onclick=()=>startPlay(0);$('play1').onclick=()=>startPlay(1);
 $('record').onclick=beginRecording;$('save').onclick=saveRecording;$('cancel').onclick=()=>{if(confirm('Discard this recording?')){recording=null;setRecordUI();workStatus('Recording discarded.');}};
 $('leave').onclick=leave;$('autoplay').onclick=startAuto;$('reset').onclick=()=>{if(!recording&&confirm('Reset to cartridge title screen?')){try{initEngine(slot);workStatus('Cartridge reset.');}catch(e){workStatus(e.message);}}};
 $('layout').onchange=()=>{try{meta.layout=$('layout').value;metaSave();}catch(e){status(e.message);}};
-$('arcade').onclick=()=>{if(bridge)bridge.openArcade();else location.href='arcade.html';};
+$('arcade').onclick=()=>{if(preparingMovie)return;if(bridge)bridge.openArcade();else location.href='arcade.html';};
 $('stage').addEventListener('pointerup',()=>{let t=performance.now();if(t-tapAt<450){tapAt=0;showMenu();}else tapAt=t;});
-window.onNativeBack=()=>{if(mode==='manual'){leave();return true;}if(mode==='auto'){showMenu();return true;}return false;};
+window.onNativeBack=()=>{if(preparingMovie){status('Wait for movie preparation to finish.');return true;}if(mode==='manual'){leave();return true;}if(mode==='auto'){showMenu();return true;}return false;};
 window.onNativePause=()=>{last=0;acc=0;release();};
 refresh();requestAnimationFrame(tick);if(sorted().length)startAuto();
 </script></body></html>
+

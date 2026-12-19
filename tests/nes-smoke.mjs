@@ -38,3 +38,32 @@ assert.equal(vm.runInContext('slot',env),1);
 vm.runInContext('for(let i=0;i<91;i++)runFrame()',env);
 assert.equal(vm.runInContext('slot',env),0);
 console.log('JSNES homebrew smoke test passed: ROM import, save state, controller replay, level switching and playlist loop.');
+
+
+// Verify plain-text FM2 imports using an original synthetic input file, not a commercial game.
+env.setTimeout=setTimeout;
+const goodHeader='version 3\nemuVersion 22600\npalFlag 0\nfourscore 0\nport0 1\nport1 1\nport2 0\n';
+const movie=goodHeader+'length 150\n'+Array.from({length:150},(_,i)=>'|'+(i===0?'2':'0')+'|'+(i<50?'R......A':i<100?'....T...':'........')+'|........||').join('\n')+'\n';
+env.testMovie=movie;
+assert.equal(vm.runInContext('parseFM2(testMovie).masks.length',env),150);
+assert.equal(vm.runInContext('parseFM2(testMovie).masks[0]',env),129);
+assert.equal(vm.runInContext('parseFM2(testMovie).masks[50]',env),8);
+assert.equal(vm.runInContext('parseFM2(testMovie).masks[149]',env),0);
+assert.throws(()=>vm.runInContext('parseFM2(testMovie.replace("palFlag 0","palFlag 1"))',env));
+assert.throws(()=>vm.runInContext('parseFM2(testMovie.replace("port2 0","savestate fake\\nport2 0"))',env));
+vm.runInContext('showMenu()',env);
+await vm.runInContext('importMovie(0,testMovie,{level:2,start:0,end:""})',env);
+await vm.runInContext('importMovie(1,testMovie,{level:2,start:110,end:150})',env);
+assert.equal(vm.runInContext('meta.clips.length',env),4);
+assert.equal(vm.runInContext('sorted()[2].type',env),'tas');
+assert.equal(vm.runInContext('sorted()[3].frames',env),40);
+vm.runInContext('startAuto();loadClip(2);',env);
+assert.equal(vm.runInContext('slot',env),0);
+vm.runInContext('runFrame()',env);
+assert.equal(vm.runInContext('applied',env),129);
+vm.runInContext('for(let i=0;i<150;i++)runFrame()',env);
+assert.equal(vm.runInContext('slot',env),1);
+vm.runInContext('for(let i=0;i<41;i++)runFrame()',env);
+assert.equal(vm.runInContext('slot',env),0);
+assert.equal(vm.runInContext('position',env),0);
+console.log('FM2 smoke test passed: power-on movie import, frame-range import, replay order, and invalid-format checks.');
